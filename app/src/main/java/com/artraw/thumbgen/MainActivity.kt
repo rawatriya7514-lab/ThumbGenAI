@@ -37,12 +37,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.artraw.thumbgen.ads.AdManager
+import com.artraw.thumbgen.ads.AdMobBanner
 import com.artraw.thumbgen.ui.theme.*
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AdManager.initialize(this)
         setContent {
             ThumbGenAITheme {
                 Surface(
@@ -187,6 +190,7 @@ fun MainAppStudio(
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = { AdMobBanner() },
         containerColor = MatteBlack
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
@@ -544,6 +548,7 @@ fun DirectImageGenTab(
                                 coroutineScope.launch {
                                     val uri = engine.saveToGallery(bmp, "AI_Image")
                                     if (uri != null) {
+                                        (context as? android.app.Activity)?.let { AdManager.showInterstitialIfReady(it) }
                                         snackbarHostState.showSnackbar("✅ Saved to Pictures/ThumbGen!")
                                     } else {
                                         snackbarHostState.showSnackbar("Failed to save.")

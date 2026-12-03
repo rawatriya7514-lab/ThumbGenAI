@@ -12,8 +12,8 @@ android {
         applicationId = "com.artraw.thumbgen"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -26,12 +26,24 @@ android {
             enableV1Signing = true
             enableV2Signing = true
         }
+        create("release") {
+            val ks = file("/data/data/com.termux/files/home/artfiles/keystore/artraw-release.keystore")
+            if (ks.exists()) {
+                storeFile = ks
+                storePassword = System.getenv("ARTRAW_STORE_PASS") ?: "artraw123"
+                keyAlias = System.getenv("ARTRAW_KEY_ALIAS") ?: "artraw"
+                keyPassword = System.getenv("ARTRAW_KEY_PASS") ?: "artraw123"
+            }
+            enableV1Signing = true
+            enableV2Signing = true
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            val ks = file("/data/data/com.termux/files/home/artfiles/keystore/artraw-release.keystore")
+            signingConfig = if (ks.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -97,4 +109,10 @@ dependencies {
 
     // Google ML Kit Subject Segmentation
     implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
+
+    // Google AdMob (Banner, Interstitial, Rewarded)
+    implementation("com.google.android.gms:play-services-ads:23.3.0")
+
+    // Unit Tests
+    testImplementation("junit:junit:4.13.2")
 }
